@@ -34,7 +34,8 @@ The engine is the rules authority of the website: every move a player makes is v
 | `server/live.py` | Live game logic: clocks, moves, resign/draw/abort, broadcasting state to players |
 | `server/auth.py` | Password hashing and sessions |
 | `server/db.py` | MongoDB connection and indexes |
-| `server/static/` | Frontend (plain HTML/CSS/JS modules, no build step) |
+| `frontend/` | Frontend source: React + Vite (`src/pages`, `src/components`, `src/lib`) |
+| `server/web/` | The built frontend (`npm run build`), served by FastAPI; committed so the server needs no Node.js |
 | `generate_magics/` | C++ tool that generates `magic_numbers.json` |
 | `tests/` | Engine, perft, game rules and end-to-end server tests |
 
@@ -46,7 +47,16 @@ python -m venv .venv
 .venv/Scripts/python -m uvicorn server.app:app --reload
 ```
 
-Open http://localhost:8000. Without `MONGODB_URI` the server uses an in-memory database (data disappears on restart), so nothing else needs to be installed. To test two players on one computer, open the second player in a private window or at http://127.0.0.1:8000 (cookies are per host).
+Open http://localhost:8000.
+
+Working on the frontend (needs Node.js):
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:5173 with hot reload; API calls go to the FastAPI server on :8000
+npm run build      # writes the finished app to server/web - commit it together with the source
+``` Without `MONGODB_URI` the server uses an in-memory database (data disappears on restart), so nothing else needs to be installed. To test two players on one computer, open the second player in a private window or at http://127.0.0.1:8000 (cookies are per host).
 
 Run the tests:
 

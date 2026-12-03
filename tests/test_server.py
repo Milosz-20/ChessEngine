@@ -324,6 +324,11 @@ def test_guest_can_join_and_play(server):
     assert anon.post("/api/register", json={"username": "Gosc-1", "password": "sekret123"}).status_code == 400
 
 
-def test_static_files_are_revalidated(server):
-    r = server.get("/static/js/game.js")
+def test_react_app_and_assets_served(server):
+    import re
+    html = server.get("/game/whatever").text
+    assert '<div id="root"></div>' in html
+    script = re.search(r'src="(/assets/[^"]+\.js)"', html).group(1)
+    r = server.get(script)
     assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
+    assert server.get("/favicon.svg").status_code == 200

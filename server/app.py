@@ -21,7 +21,8 @@ from . import auth
 from .db import aware, get_db, init_db, utcnow
 from .live import GameError, GameManager
 
-STATIC = Path(__file__).parent / "static"
+# The React app, built from frontend/ with `npm run build`
+WEB = Path(__file__).parent / "web"
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "0") == "1"
 MAX_WAITING_PER_USER = 3
 
@@ -46,7 +47,7 @@ class RevalidatedStatic(StaticFiles):
         return response
 
 
-app.mount("/static", RevalidatedStatic(directory=STATIC), name="static")
+app.mount("/assets", RevalidatedStatic(directory=WEB / "assets", check_dir=False), name="assets")
 
 
 # ---------- helpers ----------
@@ -92,28 +93,34 @@ def game_summary(doc, user_id=None):
 
 # ---------- pages ----------
 
-def page(name):
-    return FileResponse(STATIC / name, headers={"Cache-Control": "no-cache"})
+def page():
+    # Every page is the same React app; React Router picks the screen from the address
+    return FileResponse(WEB / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/", include_in_schema=False)
 def index_page():
-    return page("index.html")
+    return page()
 
 
 @app.get("/login", include_in_schema=False)
 def login_page():
-    return page("login.html")
+    return page()
 
 
 @app.get("/history", include_in_schema=False)
 def history_page():
-    return page("history.html")
+    return page()
 
 
 @app.get("/game/{game_id}", include_in_schema=False)
 def game_page(game_id: str):
-    return page("game.html")
+    return page()
+
+
+@app.get("/favicon.svg", include_in_schema=False)
+def favicon():
+    return FileResponse(WEB / "favicon.svg", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/healthz", include_in_schema=False)

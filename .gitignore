@@ -5,3 +5,4 @@ generate_magics/*.obj
 .venv/
 *.db
 .pytest_cache/
+node_modules/

@@ -1,4 +1,4 @@
-// Chess pieces as SVG: a simplified, modern take on the classic Staunton silhouettes.
+// Chess pieces as SVG markup: a simplified, modern take on the classic Staunton silhouettes.
 //
 // Every piece is built from the same parts: a foot, a collar ring and a concave body, topped
 // by the piece's head. It is drawn twice - an outline layer (stroked) under a fill layer - so
@@ -60,15 +60,10 @@ const SHAPES = {
 
 export const PIECE_NAMES = { k: "Król", q: "Hetman", r: "Wieża", b: "Goniec", n: "Skoczek", p: "Pion" };
 
-// piece = "wk", "bp", ...
-export function pieceSvg(piece) {
+// Inner SVG markup for a piece, e.g. "wk": outline layer under fill layer
+export function pieceMarkup(piece) {
   const shape = SHAPES[piece[1]];
-  const color = piece[0] === "w" ? "white" : "black";
-  return `<svg class="piece-svg ${color}" viewBox="0 0 100 100" aria-hidden="true">` +
-         `<g class="ol">${shape}</g><g class="fl">${shape}</g></svg>`;
+  return `<g class="ol">${shape}</g><g class="fl">${shape}</g>`;
 }
 
-// The site logo: the knight in the accent colour.
-export function logoSvg() {
-  return `<svg viewBox="0 0 100 100" aria-hidden="true" class="logo-svg">${SHAPES.n}</svg>`;
-}
+export const KNIGHT_MARKUP = SHAPES.n;
