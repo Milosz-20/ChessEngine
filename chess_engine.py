@@ -194,7 +194,6 @@ class Bitboard:
                 return name
         return None
 
-
     def generate_pseudo_legal_moves(self, is_white):
         moves = []
         prefix = 'w' if is_white else 'b'
@@ -223,12 +222,21 @@ class Bitboard:
                                 moves.append(Move(from_sq, to_sq, attr, captured_piece = captured, 
                                                   promotion_piece = prefix + promo))
                             continue
-
                         is_double = abs(to_sq - from_sq) == 16
                         moves.append(Move(from_sq, to_sq, attr, captured_piece = captured,
                                           is_double_push = is_double))
                     else:
                         moves.append(Move(from_sq, to_sq, attr, captured_piece = captured)) 
+            if self.en_passant_square is not None:
+                ep_sq = self.en_passant_square
+                own_pawns = self.wp if is_white else self.bp
+                attackers = self.black_pawn_attacks if is_white else self.white_pawn_attacks
+                enemy_pawn = 'bp' if is_white else 'wp'
+                
+                for from_sq in get_set_bits(attackers[ep_sq] & own_pawns):
+                    moves.append(Move(from_sq, ep_sq, prefix + 'p', 
+                                      captured_piece = enemy_pawn, is_en_passant = True))
+                
         return moves
 
     def make_move(self, move):
