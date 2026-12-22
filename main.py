@@ -1,5 +1,10 @@
 from chess_engine import Bitboard
-from helpers import get_rook_mask, get_bishop_mask, rook_attacks_on_the_fly, bishop_attacks_on_the_fly
+from helpers import (
+    bishop_attacks_on_the_fly,
+    get_bishop_mask,
+    get_rook_mask,
+    rook_attacks_on_the_fly,
+)
 
 if __name__ == "__main__":
     board = Bitboard()

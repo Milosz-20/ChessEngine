@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 
 generate_magics/*.obj
+generate_magics/*.exe
+
+.idea/
+.venv/
+.pytest_cache/
