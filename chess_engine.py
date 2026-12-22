@@ -1,8 +1,20 @@
 import json
 import os
-from helpers import _init_knight_moves, _init_king_moves, _init_white_pawn_attacks, _init_black_pawn_attacks, \
-    count_bits, generate_occupancy_variations, FULL_BOARD_MASK, RANK_2, RANK_7, \
-    rook_attacks_on_the_fly, bishop_attacks_on_the_fly, get_set_bits
+
+from helpers import (
+    FULL_BOARD_MASK,
+    RANK_2,
+    RANK_7,
+    _init_black_pawn_attacks,
+    _init_king_moves,
+    _init_knight_moves,
+    _init_white_pawn_attacks,
+    bishop_attacks_on_the_fly,
+    count_bits,
+    generate_occupancy_variations,
+    get_set_bits,
+    rook_attacks_on_the_fly,
+)
 from move import Move
 
 # Initialize move tables once at module level for better performance
@@ -499,6 +511,6 @@ class Bitboard:
                         piece_found = symbol
                         break
                 board_output += piece_found + " "
-            board_output += f'\n'
+            board_output += '\n'
         board_output += '  a b c d e f g h'
         print(board_output)

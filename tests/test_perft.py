@@ -1,4 +1,5 @@
 import pytest
+
 from chess_engine import Bitboard
 from perft import perft
 
