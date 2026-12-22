@@ -8,3 +8,7 @@ dependencies = []
 
 [dependency-groups]
 dev = ["pytest>=9.0"]
+
+[tool.pytest]
+pythonpath = ["."]
+testpaths = ["tests"]
