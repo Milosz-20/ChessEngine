@@ -72,6 +72,8 @@ class MagicManager:
         idx = ((occupancy & entry["mask"]) * entry["magic"]) & FULL_BOARD_MASK
         return self.bishop_table[square][idx >> entry["shift"]]
 
+MAGICS = MagicManager()
+
 class Bitboard:
     def __init__(self):
         self.wp = 0x000000000000FF00  # White Pawns
@@ -102,7 +104,7 @@ class Bitboard:
 
         self.history = []
 
-        self.magics = MagicManager()
+        self.magics = MAGICS
 
     # Loads a position from a FEN string, replacing the current board state.
     def load_fen(self, fen):
@@ -480,7 +482,7 @@ class Bitboard:
         return legal_moves
     
     def print_bitboard(self, bitboard):
-        # Print a bitboard as an 8x8 grid (X = set bit)
+        # Print a bitboard as a 8x8 grid (X = set bit)
         for r in range(7, -1, -1):
             line = f"{r+1} "
             for f in range(8):
