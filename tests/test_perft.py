@@ -18,4 +18,4 @@ def test_perft(fen, expected):
     board = Bitboard()
     board.load_fen(fen)
     for depth, nodes in enumerate(expected, start=1):
-        assert perft(board, depth, board.side_to_move) == nodes
+        assert perft(board, depth) == nodes

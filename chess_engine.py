@@ -469,7 +469,8 @@ class Bitboard:
 
         return self.is_square_attacked(king_sq, not is_white)
 
-    def generate_legal_moves(self, is_white):
+    def generate_legal_moves(self):
+        is_white = self.side_to_move
         legal_moves = []
         for move in self.generate_pseudo_legal_moves(is_white):
             self.make_move(move)
