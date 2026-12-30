@@ -1,5 +1,5 @@
 import json
-import os
+from pathlib import Path
 
 from helpers import (
     FULL_BOARD_MASK,
@@ -22,6 +22,7 @@ KNIGHT_MOVES_TABLE = _init_knight_moves()
 KING_MOVES_TABLE = _init_king_moves()
 WHITE_PAWN_ATTACKS_TABLE = _init_white_pawn_attacks()
 BLACK_PAWN_ATTACKS_TABLE = _init_black_pawn_attacks()
+MAGIC_NUMBERS_PATH = Path(__file__).parent / "magic_numbers.json"
 
 class MagicManager:
     def __init__(self):
@@ -30,11 +31,7 @@ class MagicManager:
         self.rook_magics = []
         self.bishop_magics = []
 
-        if not os.path.exists("magic_numbers.json"):
-            raise FileNotFoundError("Run generate_magics.py first!")
-
-        print("Loading Magic Numbers...")
-        with open("magic_numbers.json", 'r') as f:
+        with open(MAGIC_NUMBERS_PATH) as f:
             data = json.load(f)
             self.rook_magics = data["rook"]
             self.bishop_magics = data["bishop"]
@@ -72,6 +69,8 @@ class MagicManager:
         idx = ((occupancy & entry["mask"]) * entry["magic"]) & FULL_BOARD_MASK
         return self.bishop_table[square][idx >> entry["shift"]]
 
+MAGICS = MagicManager()
+
 class Bitboard:
     def __init__(self):
         self.wp = 0x000000000000FF00  # White Pawns
@@ -102,7 +101,7 @@ class Bitboard:
 
         self.history = []
 
-        self.magics = MagicManager()
+        self.magics = MAGICS
 
     # Loads a position from a FEN string, replacing the current board state.
     def load_fen(self, fen):
@@ -470,7 +469,8 @@ class Bitboard:
 
         return self.is_square_attacked(king_sq, not is_white)
 
-    def generate_legal_moves(self, is_white):
+    def generate_legal_moves(self):
+        is_white = self.side_to_move
         legal_moves = []
         for move in self.generate_pseudo_legal_moves(is_white):
             self.make_move(move)
@@ -480,7 +480,7 @@ class Bitboard:
         return legal_moves
     
     def print_bitboard(self, bitboard):
-        # Print a bitboard as an 8x8 grid (X = set bit)
+        # Print a bitboard as a 8x8 grid (X = set bit)
         for r in range(7, -1, -1):
             line = f"{r+1} "
             for f in range(8):

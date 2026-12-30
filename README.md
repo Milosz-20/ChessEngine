@@ -1,36 +1,51 @@
 # Chess Engine
 
-A chess engine written from scratch in Python, following the [Chess Programming Wiki](https://www.chessprogramming.org/) as the primary reference. The project's goal is to build a full engine — board representation, move generation, search, evaluation and UCI communication — one topic at a time, understanding the underlying technique at each step rather than using an existing chess library.
+[![Tests](https://github.com/Milosz-20/ChessEngine/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Milosz-20/ChessEngine/actions/workflows/tests.yml)
 
-The long-term goal is a playable website: once the engine can generate legal moves and evaluate positions, it will be exposed behind a web interface so a person can play a game against it directly in the browser.
+A chess engine written from scratch in Python, following the [Chess Programming Wiki](https://www.chessprogramming.org/) (CPW) as the primary reference and without using an existing chess library. It is built one topic at a time, with the goal of understanding each technique rather than only using it.
 
-## Project Scope
+The engine can already load any position, generate all legal moves and play and undo them. It cannot choose a move yet: search and evaluation come in stage 3 of the roadmap below.
 
-The engine is being built in the following stages. Completed stages are implemented and tested; later stages are planned but not yet started.
+The long-term goals are:
 
-| Stage | Status |
-|---|---|
-| Bitboard board representation | Done |
-| King and Knight move generation (precomputed lookup tables) | Done |
-| Rook and Bishop attacks with blockers (on-the-fly calculation) | Done |
-| Magic Bitboards for Rook/Bishop (O(1) sliding attack lookup) | Done |
-| Pawn move generation (single/double push, diagonal captures) | Done |
-| Queen move generation (combined Rook + Bishop attacks) | Done |
-| Move representation (`Move` object: captures, promotion, castling, en passant flags) | Done |
-| Full pseudo-legal move generator (all pieces, one position) | Done |
-| Make/unmake move (apply and reverse a move on the board state) | Done |
-| Perft testing (move-count correctness validation) | Done |
-| Legal move filtering (check detection, pins, castling rights) | Done |
-| FEN parsing (load arbitrary positions) | Done |
-| FEN serialization (export the current position) | Planned |
-| Search (minimax/negamax with alpha-beta pruning) | Planned |
-| Evaluation function (material, piece-square tables) | Planned |
-| UCI protocol (communication with chess GUIs) | Planned |
-| Web interface to play against the engine in a browser | Planned (long-term goal) |
+- an engine with a measured playing strength,
+- a bot on [Lichess](https://lichess.org/),
+- a web API for playing against the engine and analysing positions,
+- a neural network trained for this project (NNUE) that replaces the hand-written evaluation.
+
+## Roadmap
+
+The order follows CPW: first a complete and correct board, then search, and strength testing before any tuning.
+
+| Stage | Scope | Status |
+|---|---|---|
+| Board and move generation | Bitboards, magic bitboards, all moves including castling, en passant and promotion, make/unmake, FEN loading, perft | Done |
+| 1. Project setup | `pyproject.toml`, GitHub Actions, linting, type checking | In progress |
+| 2. Complete rules | Zobrist hashing, checkmate, stalemate, threefold repetition, 50-move rule, insufficient material, FEN export | Planned |
+| 3. First playing engine | Negamax with alpha-beta, iterative deepening, material evaluation, console game | Planned |
+| 4. UCI and strength testing | UCI protocol, time management, engine matches with SPRT, first Elo estimate | Planned |
+| 5. Stronger search and evaluation | Move ordering, quiescence search, transposition table, pruning, piece-square tables, each change tested with SPRT | Planned |
+| 6. Lichess bot | The engine playing online through its UCI interface | Planned |
+| 7. Web API | FastAPI and PostgreSQL: games against the engine, position analysis, Lichess game import | Planned |
+| 8. Neural network evaluation | NNUE trained in PyTorch on the engine's own games | Planned |
+
+## Results
+
+Move generation is verified with [perft](https://www.chessprogramming.org/Perft_Results): counting every position reachable at a given depth and comparing the total with the published value. All counts below match and are checked by the test suite.
+
+| Position (CPW) | Depth | Nodes |
+|---|---|---|
+| Initial position | 3 | 8,902 |
+| Position 2 (Kiwipete) | 3 | 97,862 |
+| Position 3 | 4 | 43,238 |
+| Position 4 | 3 | 9,467 |
+| Position 5 | 3 | 62,379 |
+
+Perft currently runs at about 160,000 nodes per second. Elo and SPRT results will be added from stage 4 on.
 
 ## Architecture
 
-- **`chess_engine.py`** — the `Bitboard` class (board state as twelve 64-bit integers, one per piece type per color) and per-piece move generation methods (`get_king_moves`, `get_knight_moves`, `get_pawn_moves`, `get_queen_moves`, ...), legal move generation, make/unmake and FEN loading. Also contains `MagicManager`, which loads precomputed magic numbers and builds the Rook/Bishop attack lookup tables.
+- **`chess_engine.py`** — the `Bitboard` class (board state as twelve 64-bit integers, one per piece type per color), pseudo-legal and legal move generation, make/unmake and FEN loading. Also contains `MagicManager`, which loads precomputed magic numbers and builds the Rook/Bishop attack lookup tables once, shared by all boards.
 - **`move.py`** — the `Move` class: source and target squares, moving and captured piece, promotion piece, and flags for double pawn pushes, en passant and castling.
 - **`perft.py`** — the perft function, which counts the positions reachable at a given depth to check that move generation is correct.
 - **`helpers.py`** — bitboard utilities (bit counting, occupancy variation generation), file/direction constants, precomputed move-table generators for King/Knight/Pawn, and the on-the-fly slow-path attack functions used both directly and to validate the magic bitboard tables.
@@ -60,7 +75,7 @@ python -m pip install --group dev
 Run the tests:
 
 ```bash
-pytest
+python -m pytest
 ```
 
 Run the demonstration script:
@@ -77,14 +92,3 @@ This loads `magic_numbers.json` (generated by `generate_magics/generate_magics.c
 g++ -O2 generate_magics/generate_magics.cpp -o generate_magics/generate_magics.exe
 ./generate_magics/generate_magics.exe
 ```
-
-## Planned Web Interface
-
-Once the engine has legal move generation, search and evaluation working, it will be exposed through a simple website so a person can play a game against it in the browser. Rough plan (subject to change as the engine takes shape):
-
-- A minimal board UI where the user clicks/drags pieces to make moves.
-- A backend (likely a small Python web server, e.g. Flask/FastAPI) that wraps the engine and talks to it via UCI or a direct function call.
-- The engine picks its reply move using the search/evaluation implemented at that point, with a simple difficulty or time-limit setting.
-- User accounts with login/registration, so games and stats can be tied to a person.
-
-This is the final stage of the project and will be fleshed out once the engine itself is complete.
