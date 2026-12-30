@@ -1,6 +1,6 @@
 import pytest
 
-from chess_engine import Bitboard
+from chess_engine import Bitboard, MagicManager
 from move import Move
 
 
@@ -169,3 +169,7 @@ def test_fullmove_number_increments_after_black_moves(board):
 
 def test_boards_share_magic_tables():
     assert Bitboard().magics is Bitboard().magics
+
+def test_magic_numbers_load_from_any_directory(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert len(MagicManager().rook_magics) == 64

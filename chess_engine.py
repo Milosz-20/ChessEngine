@@ -1,5 +1,5 @@
 import json
-import os
+from pathlib import Path
 
 from helpers import (
     FULL_BOARD_MASK,
@@ -22,6 +22,7 @@ KNIGHT_MOVES_TABLE = _init_knight_moves()
 KING_MOVES_TABLE = _init_king_moves()
 WHITE_PAWN_ATTACKS_TABLE = _init_white_pawn_attacks()
 BLACK_PAWN_ATTACKS_TABLE = _init_black_pawn_attacks()
+MAGIC_NUMBERS_PATH = Path(__file__).parent / "magic_numbers.json"
 
 class MagicManager:
     def __init__(self):
@@ -30,11 +31,7 @@ class MagicManager:
         self.rook_magics = []
         self.bishop_magics = []
 
-        if not os.path.exists("magic_numbers.json"):
-            raise FileNotFoundError("Run generate_magics.py first!")
-
-        print("Loading Magic Numbers...")
-        with open("magic_numbers.json", 'r') as f:
+        with open(MAGIC_NUMBERS_PATH) as f:
             data = json.load(f)
             self.rook_magics = data["rook"]
             self.bishop_magics = data["bishop"]
